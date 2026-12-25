@@ -1,0 +1,458 @@
+syntax = "proto3";
+
+package parley;
+
+option go_package = "github.com/antong314/parley/backend/gen/pb";
+
+service Parley {
+  // Bidirectional event stream. The first ClientMessage MUST be a
+  // ConnectHandshake; the server rejects the stream otherwise.
+  rpc EventStream(stream ClientMessage) returns (stream ServerEvent);
+
+  // Stream media bytes for a given message. Separated from Connect to avoid
+  // blocking the main event stream with large payloads.
+  rpc GetMedia(MediaRequest) returns (stream MediaChunk);
+
+  // Fetch a chat's profile picture (contact photo or group icon). Returns
+  // NOT_FOUND when the chat has no picture or it isn't visible to this
+  // account. Avatars are small, so this is unary rather than streamed.
+  rpc GetAvatar(AvatarRequest) returns (AvatarResponse);
+
+  // QR-code login flow. Server streams QR updates until the device is paired
+  // or the timeout expires.
+  rpc Login(LoginRequest) returns (stream LoginEvent);
+}
+
+// ---------------------------------------------------------------------------
+// Client -> Server
+// ---------------------------------------------------------------------------
+
+message ClientMessage {
+  oneof msg {
+    ConnectHandshake handshake = 1;
+
+    SelectChat select_chat = 2;
+    RequestBacklog request_backlog = 3;
+
+    SendText send_text = 4;
+    SendMedia send_media = 5;
+
+    MarkRead mark_read = 6;
+    MarkUnread mark_unread = 7;
+
+    LoginRequest login = 8;
+    DisconnectRequest disconnect = 9;
+    LogoutRequest logout = 10;
+
+    DownloadMedia download_media = 11;
+    OpenMedia open_media = 12;
+
+    RevokeMessage revoke = 13;
+    LeaveGroup leave_group = 14;
+    CreateGroup create_group = 15;
+    GroupMember group_member = 16;
+    SetSubject set_subject = 17;
+
+    GetInfo get_info = 18;
+    GetUrl get_url = 19;
+
+    ShowMedia show_media = 20;
+    SendImageCommand send_image = 21;
+    SendVideoCommand send_video = 22;
+    SendAudioCommand send_audio = 23;
+
+    ForceTranslate force_translate = 24;
+    ChatAction chat_action = 25;
+    SendReaction send_reaction = 26;
+    PrefetchChats prefetch_chats = 27;
+  }
+}
+
+// A chat-list context-menu action on any chat, not only the open one.
+message ChatAction {
+  enum Action {
+    ACTION_UNSPECIFIED = 0;
+    ARCHIVE = 1;
+    UNARCHIVE = 2;
+    PIN = 3;
+    UNPIN = 4;
+    MUTE = 5;
+    UNMUTE = 6;
+    BLOCK = 7;
+    UNBLOCK = 8;
+    CLEAR = 9;       // delete the messages, keep the chat
+    DELETE = 10;     // delete the chat and its messages
+    EXPORT = 11;     // write the chat as text to `path`
+    LEAVE_GROUP = 12;
+  }
+  string chat_id = 1;
+  Action action = 2;
+  int64 mute_seconds = 3; // MUTE: how long; 0 mutes until unmuted
+  string path = 4;        // EXPORT: destination file
+}
+
+// First message on the Connect stream — client metadata, not a user action.
+// Also re-sent on terminal resize.
+message ConnectHandshake {
+  int32 viewport_rows = 1;
+  int32 viewport_cols = 2;
+  string client_version = 3;
+}
+
+message SelectChat {
+  string chat_id = 1;
+  // How strongly the client believes the user wants this chat.
+  //
+  // Drives the backend's auto-mark-as-read behaviour: PROBE selections (e.g.
+  // arrow-key navigation through the chat list) defer the read receipt until
+  // the user dwells on the chat, while COMMIT selections (e.g. Enter on a
+  // chat row, or focus shifting into the composer) fire the read receipt
+  // immediately. The chat content itself is loaded the same way for both,
+  // so the user can see the messages instantly while still keeping unread
+  // chats unread until they actually settle on one.
+  //
+  // Defaulting to PROBE preserves the safer behaviour for any client that
+  // doesn't yet understand this field.
+  enum Intent {
+    PROBE = 0;
+    COMMIT = 1;
+  }
+  Intent intent = 2;
+}
+
+message RequestBacklog {}
+
+message SendText {
+  string chat_id = 1;
+  string text = 2;
+}
+
+message SendMedia {
+  string chat_id = 1;
+  string file_path = 2;
+  MessageKind kind = 3;
+}
+
+message MarkRead {
+  string chat_id = 1;
+}
+
+message MarkUnread {
+  string chat_id = 1;
+}
+
+message LoginRequest {}
+
+message DisconnectRequest {}
+
+message LogoutRequest {}
+
+message DownloadMedia {
+  string message_id = 1;
+}
+
+message OpenMedia {
+  string message_id = 1;
+}
+
+message ShowMedia {
+  string message_id = 1;
+}
+
+message RevokeMessage {
+  string message_id = 1;
+}
+
+// React to a message as this account. An empty emoji removes our reaction.
+// Ask for the newest messages of several chats without opening any of them.
+// Each chat comes back as a ChatMessages event with tail_only set, followed
+// by any transcripts and translations already stored for those messages.
+// Nothing new is downloaded, transcribed or translated.
+message PrefetchChats {
+  repeated string chat_ids = 1;
+  uint32 limit = 2;
+}
+
+message SendReaction {
+  string message_id = 1;
+  string emoji = 2;
+}
+
+message LeaveGroup {}
+
+message CreateGroup {
+  string subject = 1;
+  repeated string participants = 2;
+}
+
+message GroupMember {
+  enum Action {
+    ADD = 0;
+    REMOVE = 1;
+    PROMOTE = 2;
+    DEMOTE = 3;
+  }
+  Action action = 1;
+  repeated string participants = 2;
+}
+
+message SetSubject {
+  string subject = 1;
+}
+
+message GetInfo {
+  string message_id = 1;
+}
+
+message GetUrl {
+  string message_id = 1;
+}
+
+// Re-translate a message right now, bypassing the per-message translation
+// classifier and any cached result. Used by the manual "translate this
+// anyway" shortcut so the user can always override our heuristics in one
+// keystroke when we got it wrong (e.g. classified a Spanish message as
+// English in a mixed-language thread). The server emits a fresh
+// NewTranslation event when it succeeds.
+message ForceTranslate {
+  string message_id = 1;
+}
+
+message SendImageCommand {
+  string file_path = 1;
+}
+
+message SendVideoCommand {
+  string file_path = 1;
+}
+
+message SendAudioCommand {
+  string file_path = 1;
+}
+
+// ---------------------------------------------------------------------------
+// Server -> Client
+// ---------------------------------------------------------------------------
+
+message ServerEvent {
+  oneof event {
+    ChatList chat_list = 1;
+    ChatMessages chat_messages = 2;
+    NewMessage new_message = 3;
+    NewTranslation new_translation = 4;
+    NewTranscription new_transcription = 5;
+    StatusUpdate status_update = 6;
+    ErrorEvent error_event = 7;
+    InfoText info_text = 8;
+    FileReady file_ready = 9;
+    OpenFileRequest open_file = 10;
+    ModelProgress model_progress = 11;
+    ColorList color_list = 12;
+    MessageStatusUpdate message_status = 13;
+  }
+}
+
+// Delivery/read state changed for our own messages (receipt arrived).
+message MessageStatusUpdate {
+  string chat_id = 1;
+  repeated string message_ids = 2;
+  MessageStatus status = 3;
+}
+
+message ChatList {
+  repeated ChatProto chats = 1;
+}
+
+message ChatMessages {
+  string chat_id = 1;
+  repeated MessageProto messages = 2;
+  // Only the newest messages, sent in answer to PrefetchChats. The app keeps
+  // them to open the chat instantly, but a full snapshot always wins.
+  bool tail_only = 3;
+}
+
+message NewMessage {
+  MessageProto message = 1;
+}
+
+message NewTranslation {
+  string message_id = 1;
+  string translated_text = 2;
+}
+
+message NewTranscription {
+  string message_id = 1;
+  string transcribed_text = 2;
+}
+
+message StatusUpdate {
+  int32 battery_charge = 1;
+  bool battery_loading = 2;
+  bool battery_powersave = 3;
+  bool connected = 4;
+  string last_seen = 5;
+}
+
+message ErrorEvent {
+  string text = 1;
+}
+
+message InfoText {
+  string text = 1;
+}
+
+message FileReady {
+  string message_id = 1;
+  string file_path = 2;
+}
+
+message OpenFileRequest {
+  string file_path = 1;
+}
+
+message ModelProgress {
+  string model_name = 1;
+  int64 downloaded_bytes = 2;
+  int64 total_bytes = 3;
+}
+
+message ColorList {
+  repeated string colors = 1;
+}
+
+// ---------------------------------------------------------------------------
+// Media streaming
+// ---------------------------------------------------------------------------
+
+message MediaRequest {
+  string message_id = 1;
+}
+
+message MediaChunk {
+  bytes data = 1;
+  string mime_type = 2;
+  int64 total_size = 3;
+}
+
+message AvatarRequest {
+  string chat_id = 1;
+  // Request the small (~96px) preview variant instead of the full-size
+  // picture. Plenty for list rows and headers, and much cheaper.
+  bool preview = 2;
+}
+
+message AvatarResponse {
+  bytes data = 1;
+  string mime_type = 2;
+}
+
+// ---------------------------------------------------------------------------
+// Login flow
+// ---------------------------------------------------------------------------
+
+message LoginEvent {
+  oneof event {
+    QrCode qr_code = 1;
+    LoginSuccess success = 2;
+    LoginTimeout timeout = 3;
+    LoginError error = 4;
+  }
+}
+
+message QrCode {
+  bytes png_data = 1;
+  string text = 2;
+}
+
+message LoginSuccess {}
+
+message LoginTimeout {}
+
+message LoginError {
+  string message = 1;
+}
+
+// ---------------------------------------------------------------------------
+// Core data types
+// ---------------------------------------------------------------------------
+
+enum MessageKind {
+  TEXT = 0;
+  IMAGE = 1;
+  VIDEO = 2;
+  AUDIO = 3;
+  DOCUMENT = 4;
+  UNKNOWN = 5;
+  POLL = 6;
+  CONTACT = 7; // shared contact card(s); text is "[CONTACT] Name[, Name…]"
+  STICKER = 8; // drawn without a bubble; media bytes are usually WebP
+}
+
+// Send/delivery state of an outgoing message (WhatsApp tick marks).
+enum MessageStatus {
+  MESSAGE_STATUS_UNKNOWN = 0; // incoming messages / no data
+  MESSAGE_STATUS_PENDING = 1; // not yet accepted by the server (clock)
+  MESSAGE_STATUS_SENT = 2;      // one grey check
+  MESSAGE_STATUS_DELIVERED = 3; // two grey checks
+  MESSAGE_STATUS_READ = 4;      // two blue checks
+}
+
+message ChatProto {
+  string id = 1;
+  bool is_group = 2;
+  string name = 3;
+  int32 unread = 4;
+  int64 last_message = 5;
+  bool archived = 6;
+  bool pinned = 7;
+  // The newest message in the chat, for the chat-list preview line (sender,
+  // media kind, delivery ticks). Unset when the backend has no message for it.
+  MessageProto preview = 8;
+  // Notifications are muted for this chat on the phone.
+  bool muted = 9;
+  // The contact is on the account's blocklist (1:1 chats only).
+  bool blocked = 10;
+}
+
+message MessageProto {
+  string id = 1;
+  string chat_id = 2;
+  string sender_id = 3;
+  string contact_id = 4;
+  string contact_name = 5;
+  string contact_short = 6;
+  uint64 timestamp = 7;
+  bool from_me = 8;
+  bool forwarded = 9;
+  string text = 10;
+  MessageKind kind = 11;
+  string mime_type = 12;
+  string file_name = 13;
+  bool unread = 14;
+  MessageStatus status = 15;
+  repeated ReactionProto reactions = 16;
+  repeated PollOptionProto poll_options = 17;
+  uint32 poll_selectable_options_count = 18;
+  uint64 file_size = 19;
+  uint32 page_count = 20;
+  // The sender edited the message; text is the latest version.
+  bool edited = 21;
+  // Pixel size of an image, video or sticker as the sender reported it, so
+  // the app can reserve the right space before the preview loads. Zero when
+  // unknown.
+  uint32 width = 22;
+  uint32 height = 23;
+}
+
+// One participant's current reaction to a message. WhatsApp permits at most
+// one reaction per participant; sending an empty reaction removes it.
+message ReactionProto {
+  string sender_id = 1;
+  string emoji = 2;
+}
+
+message PollOptionProto {
+  string text = 1;
+  uint32 votes = 2;
+  bool selected = 3;
+}
