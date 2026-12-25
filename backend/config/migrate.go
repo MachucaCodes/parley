@@ -28,8 +28,23 @@ func MigrateLegacyPaths() {
 func migrateLegacyPaths(configHome, dataHome string) {
 	oldDir := filepath.Join(configHome, "whatscli")
 	newDir := filepath.Join(configHome, "parley")
-	moveIfAbsent(oldDir, newDir)
-	moveIfAbsent(filepath.Join(newDir, "whatscli.config"), filepath.Join(newDir, "parley.config"))
+	// Move entry by entry: the new folder may already exist. On macOS the
+	// app keeps its own files in Application Support/Parley, which on a
+	// case-insensitive disk is the same folder as parley.
+	if entries, err := os.ReadDir(oldDir); err == nil {
+		for _, e := range entries {
+			target := e.Name()
+			if target == "whatscli.config" {
+				target = "parley.config"
+			}
+			moveIfAbsent(filepath.Join(oldDir, e.Name()), filepath.Join(newDir, target))
+		}
+		if rest, err := os.ReadDir(oldDir); err == nil && len(rest) == 0 {
+			_ = os.Remove(oldDir)
+		} else if len(rest) > 0 {
+			fmt.Fprintf(os.Stderr, "[migrate] %d files left in %s because Parley already has files with those names\n", len(rest), oldDir)
+		}
+	}
 	for _, model := range []string{"translategemma-12b-it-Q4_K_M.gguf", "ggml-large-v3-turbo-q5_0.bin"} {
 		moveIfAbsent(filepath.Join(dataHome, model), filepath.Join(dataHome, "parley", "models", model))
 	}

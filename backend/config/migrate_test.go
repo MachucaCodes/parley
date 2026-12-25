@@ -62,3 +62,23 @@ func TestMigrateLegacyPathsKeepsExistingParleyData(t *testing.T) {
 		t.Errorf("old session.db = %q, want it left alone", got)
 	}
 }
+
+// The Mac app creates Application Support/Parley before it starts the
+// server, and on a case-insensitive disk that is the server's folder too.
+func TestMigrateLegacyPathsIntoExistingFolder(t *testing.T) {
+	home := t.TempDir()
+	write(t, filepath.Join(home, "whatscli", "session.db"), "keys")
+	write(t, filepath.Join(home, "whatscli", "messages.json"), "history")
+	write(t, filepath.Join(home, "parley", "launch-hint.json"), "app cache")
+
+	migrateLegacyPaths(home, home)
+
+	for name, want := range map[string]string{"session.db": "keys", "messages.json": "history", "launch-hint.json": "app cache"} {
+		if got := read(t, filepath.Join(home, "parley", name)); got != want {
+			t.Errorf("%s = %q, want %q", name, got, want)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(home, "whatscli")); !os.IsNotExist(err) {
+		t.Errorf("old folder still there: %v", err)
+	}
+}
