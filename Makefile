@@ -43,8 +43,8 @@ test:
 #   go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.1
 proto:
 	protoc --proto_path=proto \
-		--go_out=backend --go_opt=module=github.com/antong314/parley/backend \
-		--go-grpc_out=backend --go-grpc_opt=module=github.com/antong314/parley/backend \
+		--go_out=backend --go_opt=module=github.com/MachucaCodes/parley/backend \
+		--go-grpc_out=backend --go-grpc_opt=module=github.com/MachucaCodes/parley/backend \
 		proto/parley.proto
 	cd mac && ./scripts/gen-proto.sh
 

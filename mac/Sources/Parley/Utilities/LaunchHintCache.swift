@@ -8,7 +8,7 @@ import OSLog
 /// We write at most once per coalesced batch and always overwrite, so disk
 /// churn is bounded by chat-list churn, not by message frequency.
 enum LaunchHintCache {
-    private static let log = Logger(subsystem: "io.github.antong314.parley", category: "launchhint")
+    private static let log = Logger(subsystem: "io.github.machucacodes.parley", category: "launchhint")
 
     /// `~/Library/Application Support/Parley/launch-hint.json`.
     private static var fileURL: URL {

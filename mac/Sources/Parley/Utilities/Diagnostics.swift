@@ -19,10 +19,10 @@ final class Diagnostics: @unchecked Sendable {
     static let backendLogURL = directoryURL.appendingPathComponent("backend.log")
     static let appSnapshotURL = directoryURL.appendingPathComponent("app-hang.sample.txt")
 
-    private let osLog = Logger(subsystem: "io.github.antong314.parley", category: "diagnostics")
-    private let writeQueue = DispatchQueue(label: "io.github.antong314.parley.diagnostics", qos: .utility)
+    private let osLog = Logger(subsystem: "io.github.machucacodes.parley", category: "diagnostics")
+    private let writeQueue = DispatchQueue(label: "io.github.machucacodes.parley.diagnostics", qos: .utility)
     private let timestampFormatter = ISO8601DateFormatter()
-    private let heartbeatQueue = DispatchQueue(label: "io.github.antong314.parley.heartbeat", qos: .utility)
+    private let heartbeatQueue = DispatchQueue(label: "io.github.machucacodes.parley.heartbeat", qos: .utility)
     private let heartbeatLock = NSLock()
     private var heartbeatOutstanding = false
     private var heartbeatStartedAt: ContinuousClock.Instant?

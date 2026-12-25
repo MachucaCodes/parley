@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package parley;
 
-option go_package = "github.com/antong314/parley/backend/gen/pb";
+option go_package = "github.com/MachucaCodes/parley/backend/gen/pb";
 
 service Parley {
   // Bidirectional event stream. The first ClientMessage MUST be a

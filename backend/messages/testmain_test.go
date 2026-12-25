@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/MachucaCodes/parley/backend/config"
 	"github.com/adrg/xdg"
-	"github.com/antong314/parley/backend/config"
 )
 
 // TestMain points every cache path at a throwaway XDG config home. Some

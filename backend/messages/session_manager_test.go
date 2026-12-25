@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/antong314/parley/backend/config"
-	"github.com/antong314/parley/backend/translate"
+	"github.com/MachucaCodes/parley/backend/config"
+	"github.com/MachucaCodes/parley/backend/translate"
 	waProto "go.mau.fi/whatsmeow/binary/proto"
 	"go.mau.fi/whatsmeow/proto/waCommon"
 	"go.mau.fi/whatsmeow/proto/waSyncAction"

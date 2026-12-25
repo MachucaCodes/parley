@@ -101,7 +101,7 @@ cat > "$contents/Info.plist" <<'PLIST'
 <dict>
   <key>CFBundleName</key>                 <string>Parley</string>
   <key>CFBundleDisplayName</key>          <string>Parley</string>
-  <key>CFBundleIdentifier</key>           <string>io.github.antong314.parley</string>
+  <key>CFBundleIdentifier</key>           <string>io.github.machucacodes.parley</string>
   <key>CFBundleVersion</key>              <string>1</string>
   <key>CFBundleShortVersionString</key>   <string>1.0</string>
   <key>CFBundleExecutable</key>           <string>Parley</string>

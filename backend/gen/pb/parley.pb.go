@@ -4283,7 +4283,7 @@ const file_parley_proto_rawDesc = "" +
 	"\vEventStream\x12\x15.parley.ClientMessage\x1a\x13.parley.ServerEvent(\x010\x01\x126\n" +
 	"\bGetMedia\x12\x14.parley.MediaRequest\x1a\x12.parley.MediaChunk0\x01\x12:\n" +
 	"\tGetAvatar\x12\x15.parley.AvatarRequest\x1a\x16.parley.AvatarResponse\x123\n" +
-	"\x05Login\x12\x14.parley.LoginRequest\x1a\x12.parley.LoginEvent0\x01B,Z*github.com/antong314/parley/backend/gen/pbb\x06proto3"
+	"\x05Login\x12\x14.parley.LoginRequest\x1a\x12.parley.LoginEvent0\x01B/Z-github.com/MachucaCodes/parley/backend/gen/pbb\x06proto3"
 
 var (
 	file_parley_proto_rawDescOnce sync.Once

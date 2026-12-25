@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/antong314/parley/backend/config"
+	"github.com/MachucaCodes/parley/backend/config"
 )
 
 const (

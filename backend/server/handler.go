@@ -5,8 +5,8 @@ import (
 	"log"
 	"sync"
 
-	pb "github.com/antong314/parley/backend/gen/pb"
-	"github.com/antong314/parley/backend/messages"
+	pb "github.com/MachucaCodes/parley/backend/gen/pb"
+	"github.com/MachucaCodes/parley/backend/messages"
 	qrcode "github.com/skip2/go-qrcode"
 	"github.com/skratchdot/open-golang/open"
 )

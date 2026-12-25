@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	pb "github.com/antong314/parley/backend/gen/pb"
-	"github.com/antong314/parley/backend/messages"
+	pb "github.com/MachucaCodes/parley/backend/gen/pb"
+	"github.com/MachucaCodes/parley/backend/messages"
 	waProto "go.mau.fi/whatsmeow/binary/proto"
 )
 

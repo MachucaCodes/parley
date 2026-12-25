@@ -1,4 +1,4 @@
-module github.com/antong314/parley/backend
+module github.com/MachucaCodes/parley/backend
 
 go 1.26.2
 

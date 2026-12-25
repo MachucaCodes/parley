@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"syscall"
 
-	"github.com/antong314/parley/backend/config"
+	"github.com/MachucaCodes/parley/backend/config"
 	llama "github.com/tcpipuk/llama-go"
 )
 

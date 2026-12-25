@@ -13,7 +13,7 @@ import Darwin
 public actor BackendSupervisor {
     public static let shared = BackendSupervisor()
 
-    private let log = Logger(subsystem: "io.github.antong314.parley", category: "supervisor")
+    private let log = Logger(subsystem: "io.github.machucacodes.parley", category: "supervisor")
 
     /// PID of any backend process we spawned ourselves. We track this so we
     /// can optionally kill it on app quit (Settings → Quit backend on app

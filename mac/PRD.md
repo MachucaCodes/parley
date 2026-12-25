@@ -8,7 +8,7 @@
 
 **Status:** The reference implementation is the Rust/ratatui terminal client at `../tui`. Read it when in doubt about a behavior — it is the source of truth for everything not explicitly specified here.
 
-**Backend repo:** `../backend` — module `github.com/antong314/parley/backend`. Built with `make build-server`. Always start the binary at `parley/backend/parley-server`.
+**Backend repo:** `../backend` — module `github.com/MachucaCodes/parley/backend`. Built with `make build-server`. Always start the binary at `parley/backend/parley-server`.
 
 **Proto contract:** `../proto/parley.proto`. **This file is the wire contract.** Generate Swift bindings from it; do not invent your own messages.
 

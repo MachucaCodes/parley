@@ -17,9 +17,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/antong314/parley/backend/config"
-	"github.com/antong314/parley/backend/transcribe"
-	"github.com/antong314/parley/backend/translate"
+	"github.com/MachucaCodes/parley/backend/config"
+	"github.com/MachucaCodes/parley/backend/transcribe"
+	"github.com/MachucaCodes/parley/backend/translate"
 	"github.com/gen2brain/beeep"
 	_ "github.com/mattn/go-sqlite3" // SQLite driver
 	"go.mau.fi/whatsmeow"

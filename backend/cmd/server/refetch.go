@@ -13,7 +13,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/antong314/parley/backend/messages"
+	"github.com/MachucaCodes/parley/backend/messages"
 )
 
 // refetchFlags holds the one-shot --refetch-history mode configuration.

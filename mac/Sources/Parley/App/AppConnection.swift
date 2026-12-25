@@ -6,7 +6,7 @@ import OSLog
 /// to the `@MainActor` `AppStore`.
 @MainActor
 public final class AppConnection: ObservableObject {
-    private let log = Logger(subsystem: "io.github.antong314.parley", category: "connection")
+    private let log = Logger(subsystem: "io.github.machucacodes.parley", category: "connection")
 
     /// The active connection actor. Replaced on every reconnect attempt.
     private var connection: EventStreamConnection?

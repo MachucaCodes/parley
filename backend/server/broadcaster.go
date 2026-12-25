@@ -3,7 +3,7 @@ package server
 import (
 	"sync"
 
-	pb "github.com/antong314/parley/backend/gen/pb"
+	pb "github.com/MachucaCodes/parley/backend/gen/pb"
 )
 
 // Broadcaster fans out ServerEvents to all connected gRPC clients.

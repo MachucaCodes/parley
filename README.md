@@ -80,6 +80,7 @@ Costa Rican Spanish).
 ## Build
 
 ```bash
+git clone https://github.com/MachucaCodes/parley.git && cd parley
 make deps      # one-time: fetches and builds pinned llama.cpp, whisper.cpp and opus (slow, ~10 min)
 make build     # builds backend/parley-server and tui/target/release/parley-tui
 make mac       # builds backend/parley-server and mac/build/Parley.app

@@ -13,13 +13,13 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/antong314/parley/backend/config"
-	"github.com/antong314/parley/backend/messages"
-	"github.com/antong314/parley/backend/server"
-	"github.com/antong314/parley/backend/transcribe"
-	"github.com/antong314/parley/backend/translate"
+	"github.com/MachucaCodes/parley/backend/config"
+	"github.com/MachucaCodes/parley/backend/messages"
+	"github.com/MachucaCodes/parley/backend/server"
+	"github.com/MachucaCodes/parley/backend/transcribe"
+	"github.com/MachucaCodes/parley/backend/translate"
 
-	pb "github.com/antong314/parley/backend/gen/pb"
+	pb "github.com/MachucaCodes/parley/backend/gen/pb"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 )

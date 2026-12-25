@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"time"
 
-	pb "github.com/antong314/parley/backend/gen/pb"
-	"github.com/antong314/parley/backend/messages"
+	pb "github.com/MachucaCodes/parley/backend/gen/pb"
+	"github.com/MachucaCodes/parley/backend/messages"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

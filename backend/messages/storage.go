@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/antong314/parley/backend/config"
+	"github.com/MachucaCodes/parley/backend/config"
 	waProto "go.mau.fi/whatsmeow/binary/proto"
 	"go.mau.fi/whatsmeow/types"
 	"google.golang.org/protobuf/proto"
