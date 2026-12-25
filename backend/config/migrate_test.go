@@ -82,3 +82,20 @@ func TestMigrateLegacyPathsIntoExistingFolder(t *testing.T) {
 		t.Errorf("old folder still there: %v", err)
 	}
 }
+
+func TestMediaCacheDirIgnoresOldDownloadsDefault(t *testing.T) {
+	saved := Config.General.PreviewPath
+	t.Cleanup(func() { Config.General.PreviewPath = saved })
+	tmp := filepath.Join(os.TempDir(), "parley", "media")
+
+	for _, p := range []string{"", GetHomeDir() + "Downloads", GetHomeDir() + "Downloads/"} {
+		Config.General.PreviewPath = p
+		if got := MediaCacheDir(); got != tmp {
+			t.Errorf("preview_path %q: MediaCacheDir() = %q, want %q", p, got, tmp)
+		}
+	}
+	Config.General.PreviewPath = "/Volumes/media/parley"
+	if got := MediaCacheDir(); got != "/Volumes/media/parley" {
+		t.Errorf("custom preview_path ignored: %q", got)
+	}
+}

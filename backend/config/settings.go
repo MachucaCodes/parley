@@ -81,7 +81,7 @@ type Colors struct {
 var Config = IniFile{
 	&General{
 		DownloadPath:         GetHomeDir() + "Downloads",
-		PreviewPath:          GetHomeDir() + "Downloads",
+		PreviewPath:          "",
 		CmdPrefix:            "/",
 		ShowCommand:          "chafa --format=symbols --colors=full",
 		EnableNotifications:  false,

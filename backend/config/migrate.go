@@ -13,6 +13,22 @@ import (
 // and the models sat loose in <data home>. Moving them keeps an existing
 // install linked to WhatsApp and keeps its chat history.
 
+// MediaCacheDir is where media fetched for viewing goes (thumbnails, photos
+// and videos opened in the app, voice notes). Files the user saves on
+// purpose still go to DownloadPath. By default this is under $TMPDIR, which
+// macOS empties of files left unused for a few days; the app keeps its own
+// cache, and media whose WhatsApp link has expired falls back to the small
+// preview embedded in the message.
+//
+// preview_path used to default to ~/Downloads, and that default was written
+// into existing config files, so that value also means "use the default".
+func MediaCacheDir() string {
+	if p := Config.General.PreviewPath; p != "" && filepath.Clean(p) != filepath.Clean(GetHomeDir()+"Downloads") {
+		return p
+	}
+	return filepath.Join(os.TempDir(), "parley", "media")
+}
+
 // ModelDir is where the translation and transcription models live.
 func ModelDir() string {
 	return filepath.Join(xdg.DataHome, "parley", "models")

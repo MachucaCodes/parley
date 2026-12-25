@@ -1388,17 +1388,13 @@ func (sm *SessionManager) downloadCommand(params []string, preview, show bool) {
 		return
 	}
 
-	// Always notify the structured FileSaved hook so the gRPC TUI can
-	// pin the "→ saved to …" annotation under the originating message
-	// in the chat view. The tview legacy UI no-ops on this; it still
-	// gets the human-readable line via PrintText below for "download"
-	// and the OpenFile call for "open"/"show".
-	sm.uiHandler.FileSaved(msg.Id, path)
-
 	if show || preview {
+		// Opened from the media cache, not saved: no "saved to" note.
 		sm.uiHandler.OpenFile(path)
 		return
 	}
+	// The clients pin a "saved to …" note under the message.
+	sm.uiHandler.FileSaved(msg.Id, path)
 	sm.uiHandler.PrintText("[::d] -> " + path + "[::-]")
 }
 
@@ -3498,9 +3494,9 @@ func (sm *SessionManager) downloadMessage(msg Message, preview bool) (string, er
 
 	baseDir := config.Config.General.DownloadPath
 	if preview {
-		baseDir = config.Config.General.PreviewPath
+		baseDir = config.MediaCacheDir()
 	}
-	if err = os.MkdirAll(baseDir, 0o755); err != nil {
+	if err = os.MkdirAll(baseDir, 0o700); err != nil {
 		return "", err
 	}
 

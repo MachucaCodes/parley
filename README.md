@@ -55,6 +55,10 @@ on Linux):
 - `messages.json`, `chatcache.json`, `translations.json`, `transcriptions.json`: a local copy of your
   chats.
 
+Photos, videos and voice notes fetched for viewing are cached in `$TMPDIR/parley/media`, which macOS
+clears of files left unused for a few days. Attachments you save on purpose go to `~/Downloads`
+(`download_path` in the config file; `preview_path` moves the viewing cache).
+
 To remove everything, log out from the client (or unlink the device on your phone) and delete that
 folder.
 
