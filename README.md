@@ -28,9 +28,26 @@ The repository has four parts:
 ## Status
 
 A personal project, shared as is. It is developed and used daily on macOS (Apple silicon) with the
-Ghostty terminal. Linux may work but is untested, and there are no prebuilt binaries.
+Ghostty terminal. Linux may work but is untested. The Mac app is available prebuilt; the terminal
+client is build-from-source only.
 
-## Requirements
+## Install the Mac app
+
+Needs a Mac with Apple silicon (M1 or later) and macOS 15 or later.
+
+1. Download `Parley-<version>.dmg` from the
+   [latest release](https://github.com/MachucaCodes/parley/releases/latest).
+2. Open it and drag **Parley** into **Applications**.
+3. Open Parley from Applications. The app isn't notarized by Apple, so the first time macOS says it
+   can't verify it. Click **Done**, then open **System Settings → Privacy & Security**, scroll down to
+   the message about Parley, click **Open Anyway**, and confirm. After that it opens normally.
+4. On your phone, open WhatsApp → **Settings → Linked devices → Link a device**, and scan the QR code
+   Parley shows.
+
+On first launch Parley downloads its translation and transcription models in the background,
+about 7.6 GB (see [Models](#models) to skip the translation one).
+
+## Requirements for building from source
 
 - macOS on Apple silicon (translation and transcription use Metal)
 - Go 1.26+
@@ -64,7 +81,7 @@ folder.
 
 ## Models
 
-Downloaded on first use into `~/Library/Application Support/` (Linux: `~/.local/share/`):
+Downloaded in the background the first time the backend starts, into `~/Library/Application Support/` (Linux: `~/.local/share/`):
 
 - Transcription: [Whisper large-v3-turbo](https://huggingface.co/ggerganov/whisper.cpp) (q5_0, MIT
   licence), run with whisper.cpp.
@@ -77,7 +94,7 @@ Settings live in `~/Library/Application Support/parley/parley.config`. Under `[g
 `translation_dialect` sets the variety of Spanish used for outgoing translations (default `es-CR`,
 Costa Rican Spanish).
 
-## Build
+## Build from source
 
 ```bash
 git clone https://github.com/MachucaCodes/parley.git && cd parley
