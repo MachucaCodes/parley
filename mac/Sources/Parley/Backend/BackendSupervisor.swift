@@ -157,6 +157,16 @@ public actor BackendSupervisor {
         throw SupervisorError.binaryNotFound(searched: searched)
     }
 
+    /// A downloaded release is not notarized, so macOS quarantines every file
+    /// in it. Once the user has allowed Parley to open, the backend inside the
+    /// bundle would still be blocked on its own when we start it. Clear the
+    /// flag on our own bundled copy only; a user-chosen binary is left alone.
+    private func clearQuarantineIfBundled(_ binary: URL) {
+        let bundlePath = Bundle.main.bundleURL.resolvingSymlinksInPath().path + "/"
+        guard binary.resolvingSymlinksInPath().path.hasPrefix(bundlePath) else { return }
+        _ = removexattr(binary.path, "com.apple.quarantine", 0)
+    }
+
     /// Spawn the binary detached. Output is retained in the diagnostics
     /// directory; model initialization and backend failures used to disappear
     /// into `/dev/null`, making post-hang investigation impossible.
@@ -179,6 +189,7 @@ public actor BackendSupervisor {
         // asserts NSActivityUserInitiated itself (appnap_darwin.go); this
         // keeps the spawn-side signal consistent.
         process.qualityOfService = .userInitiated
+        clearQuarantineIfBundled(binary)
         do {
             try process.run()
         } catch {

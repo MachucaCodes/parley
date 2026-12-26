@@ -94,7 +94,7 @@ else
   echo "warning: no backend at $backend_bin; set PARLEY_SERVER or the path in Settings" >&2
 fi
 
-cat > "$contents/Info.plist" <<'PLIST'
+cat > "$contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -102,8 +102,8 @@ cat > "$contents/Info.plist" <<'PLIST'
   <key>CFBundleName</key>                 <string>Parley</string>
   <key>CFBundleDisplayName</key>          <string>Parley</string>
   <key>CFBundleIdentifier</key>           <string>io.github.machucacodes.parley</string>
-  <key>CFBundleVersion</key>              <string>1</string>
-  <key>CFBundleShortVersionString</key>   <string>1.0</string>
+  <key>CFBundleVersion</key>              <string>${PARLEY_BUILD:-1}</string>
+  <key>CFBundleShortVersionString</key>   <string>${PARLEY_VERSION:-0.0.0-dev}</string>
   <key>CFBundleExecutable</key>           <string>Parley</string>
   <key>CFBundleIconFile</key>             <string>AppIcon</string>
   <key>CFBundlePackageType</key>          <string>APPL</string>
@@ -117,8 +117,19 @@ cat > "$contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
+# Swift 6.2+ links libswiftCompatibilitySpan.dylib. macOS 26 ships it, but on
+# macOS 15 it exists only inside Apple's developer tools, so bundle a copy for
+# machines without them. /usr/lib/swift stays first in the search path, so newer
+# systems keep using their own.
+span_lib="$(ls "$(dirname "$(xcrun --find swift)")"/../lib/swift-*/macosx/libswiftCompatibilitySpan.dylib 2>/dev/null | tail -1)"
+if otool -L "$macos/Parley" | grep -q libswiftCompatibilitySpan && [[ -f "$span_lib" ]]; then
+  mkdir -p "$contents/Frameworks"
+  cp "$span_lib" "$contents/Frameworks/"
+  install_name_tool -add_rpath "@executable_path/../Frameworks" "$macos/Parley"
+fi
+
 # Ad-hoc codesign so launchservices accepts the bundle on first run.
-codesign --force --sign - "$app_root" >/dev/null 2>&1 || true
+codesign --force --deep --sign - "$app_root" >/dev/null 2>&1 || true
 
 echo "==> built $app_root"
 echo "    open $app_root"

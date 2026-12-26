@@ -16,9 +16,10 @@
 #   make run-tui      - Start only the TUI (assumes backend is already running)
 #   make proto        - Regenerate the Go and Swift code from proto/parley.proto
 #                       (the TUI regenerates its own on build)
+#   make release VERSION=x.y.z - Build dist/Parley-x.y.z.dmg (see scripts/release.sh)
 #   make clean        - Remove build artifacts
 
-.PHONY: build build-server build-tui mac test run run-server run-tui deps proto clean
+.PHONY: build build-server build-tui mac test run run-server run-tui deps proto release clean
 
 build: build-server build-tui
 
@@ -33,6 +34,9 @@ deps:
 
 mac: build-server
 	cd mac && ./scripts/build-app.sh --release
+
+release:
+	./scripts/release.sh $(VERSION)
 
 test:
 	$(MAKE) -C backend test

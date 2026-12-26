@@ -30,3 +30,6 @@ mac/build/
 DerivedData/
 xcuserdata/
 *.xcuserstate
+
+# Release builds
+dist/
